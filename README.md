@@ -1,0 +1,2 @@
+# spec-kit_plan_append_runtime-evidence
+spec-kitのplanフェーズに対して、設計の明確化のために追加で行う独自フェーズを定義したInstructions
