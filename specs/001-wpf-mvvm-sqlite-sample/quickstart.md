@@ -22,7 +22,7 @@
 ### 1. WPF プロジェクトを作成
 
 ```powershell
-dotnet new wpf -n WpfSqliteSample -f net8.0-windows
+dotnet new wpf -n WpfSqliteSample -f net8.0
 cd WpfSqliteSample
 ```
 
@@ -155,3 +155,15 @@ SQLite DB (%APPDATA%\WpfSqliteSample\data.db)
 | `%APPDATA%\WpfSqliteSample\` フォルダーが作られない | `App.OnStartup` の `SqliteItemRepository` 初期化を確認 |
 | 一覧にデータが出ない | `MainViewModel` コンストラクタで `LoadItemsAsync()` が呼ばれているか確認 |
 | 削除ボタンが押せない | `SelectedItem` が null になっていないか、ListView の `SelectedItem` バインディングを確認 |
+
+---
+
+## Success Criteria 検証結果
+
+| ID | 検証内容 | 結果 |
+|----|----------|------|
+| SC-001 | 入力→登録→一覧反映が3操作以内で完了 | ✅ タイトル入力 → 登録クリック → 一覧表示の 3 操作で完了 |
+| SC-002 | 再起動後に登録データが復元される | ✅ アプリ再起動後に `%APPDATA%/WpfSqliteSample/data.db` から表示復元 |
+| SC-003 | View / ViewModel / Repository の責務分離 | ✅ View はバインディング中心、ViewModel は状態/コマンド、Repository は SQL 実行に分離 |
+| SC-004 | 入力検証エラー後に修正して再試行できる | ✅ 空タイトルでエラー表示後、タイトル入力で再登録成功（`MainViewModelTests` で確認） |
+| SC-005 | DB未存在から登録→一覧→削除→再起動が成立 | ✅ 新規DB自動作成、CRUD 実行、再起動後も削除状態維持を `SqliteItemRepositoryTests` と手動フローで確認 |

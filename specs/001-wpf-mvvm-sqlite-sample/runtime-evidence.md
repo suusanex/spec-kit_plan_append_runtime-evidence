@@ -14,6 +14,8 @@
 | R-ItemRepository | Component | Item Repository | Itemの永続化（取得・追加・削除） | WpfSqliteSample/Repositories/SqliteItemRepository.cs | Dapper, Microsoft.Data.Sqlite |
 | D-SqliteFile | Data | SQLite File DB | Itemレコードの保存 | %APPDATA%/WpfSqliteSample/data.db | SQLite |
 
+## Scenario Sections
+
 ### Scenario S-010: データ新規登録（成功パス）
 
 #### Sequence (PlantUML)

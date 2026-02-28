@@ -1,0 +1,66 @@
+<Window x:Class="WpfSqliteSample.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:WpfSqliteSample.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel, IsDesignTimeCreatable=True}"
+        Title="WPF SQLite Sample" Height="450" Width="800">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,8,8" VerticalAlignment="Center">タイトル</TextBlock>
+        <TextBox Grid.Row="0"
+                 Grid.Column="1"
+                 Margin="0,0,8,8"
+                 Text="{Binding InputTitle, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" />
+        <Button Grid.Row="0" Grid.Column="2" Width="90" Content="登録" Command="{Binding AddItemCommand}" />
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,8,8" VerticalAlignment="Center">メモ</TextBlock>
+        <TextBox Grid.Row="1"
+                 Grid.Column="1"
+                 Grid.ColumnSpan="2"
+                 Margin="0,0,0,8"
+                 Text="{Binding InputMemo, UpdateSourceTrigger=PropertyChanged}" />
+
+        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Vertical" Margin="0,0,0,8">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}" />
+            <ProgressBar Height="8"
+                         IsIndeterminate="{Binding IsBusy}"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+        </StackPanel>
+
+        <DockPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3">
+            <Button DockPanel.Dock="Top"
+                    Width="90"
+                    HorizontalAlignment="Left"
+                    Margin="0,0,0,8"
+                    Content="削除"
+                    Command="{Binding DeleteItemCommand}" />
+
+            <ListView ItemsSource="{Binding Items}"
+                      SelectedItem="{Binding SelectedItem}">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Title" DisplayMemberBinding="{Binding Title}" Width="200" />
+                        <GridViewColumn Header="Memo" DisplayMemberBinding="{Binding Memo}" Width="300" />
+                        <GridViewColumn Header="CreatedAt" DisplayMemberBinding="{Binding CreatedAt, StringFormat={}{0:yyyy/MM/dd HH:mm}}" Width="180" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </DockPanel>
+    </Grid>
+</Window>

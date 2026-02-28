@@ -1,0 +1,22 @@
+# .NET / C#
+bin/
+obj/
+*.user
+*.suo
+packages/
+
+# Build/Test artifacts
+TestResults/
+*.trx
+
+# Environment / logs
+*.log
+.env*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
