@@ -98,7 +98,7 @@ specs/001-wpf-mvvm-sqlite-sample/
 │   └── viewmodel-contract.md        # Phase 1: ViewModel ↔ View バインディング契約
 ├── checklists/
 │   └── requirements.md              # 仕様書品質チェックリスト
-└── tasks.md                         # Phase 2 output (/speckit.tasks コマンド - このコマンドでは未作成)
+└── tasks.md                         # Phase 2 output (/speckit.tasks コマンド - 作成済み)
 ```
 
 ### Source Code (repository root)
@@ -154,16 +154,8 @@ WpfSqliteSample.Tests/              # xUnit テストプロジェクト（オプ
 | UI 契約 | [contracts/viewmodel-contract.md](contracts/viewmodel-contract.md) | バインドプロパティ一覧、コマンド仕様、XAML バインディング例 |
 | 開発手順 | [quickstart.md](quickstart.md) | プロジェクト作成〜実行確認の最短手順 |
 | 実行時エビデンス | [runtime-evidence.md](runtime-evidence.md) | シナリオ別シーケンス + Component-Step + Scenario Ledger |
+| タスクリスト | [tasks.md](tasks.md) | 22 タスク、6 フェーズ、ストーリー別整理 |
 
-## Phase 2 Preview（/speckit.tasks で生成予定）
+## Phase 2 Tasks
 
-以下のタスクに分解される想定（参考）:
-
-1. `[T-01]` プロジェクト作成・NuGet パッケージ追加
-2. `[T-02]` `Item.cs` モデル実装
-3. `[T-03]` `IItemRepository` インターフェース定義
-4. `[T-04]` `SqliteItemRepository` 実装（Dapper + DB 初期化）
-5. `[T-05]` `MainViewModel` 実装（ObservableValidator + AddItemCommand + DeleteItemCommand）
-6. `[T-06]` `App.xaml.cs` DI コンテナ構築 + 起動制御
-7. `[T-07]` `MainWindow.xaml` UI 実装（フォーム + ListView + ボタン + エラー表示）
-8. `[T-08]` 動作確認（登録→一覧表示→削除→再起動永続化確認）
+詳細は [tasks.md](tasks.md) を参照。
