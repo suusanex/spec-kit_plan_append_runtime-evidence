@@ -19,6 +19,54 @@ WPF + CommunityToolkit.Mvvm + Dapper/SQLite を用いた Windows デスクトッ
 **Constraints**: 単一ユーザー・単一インスタンス。オフライン専用。認証不要  
 **Scale/Scope**: 1 プロジェクト、1 画面、1 エンティティ（Item）
 
+## Granularity
+
+- このPlanで扱うC4レベル: Container + Component
+- このPlanで扱わない粒度: Class / Method
+- 目的: 実装レビュー時に「どの層まで設計済みか」を明確化し、タスクへの分解漏れを防ぐ
+
+## C4 Vocabulary
+
+| ID | 種別 | 正式名 | 役割（1行） | 住所（実装の場所） | 主要IF/依存 | Alias |
+|---|---|---|---|---|---|---|
+| U-MainWindow | UI | Main Window | 入力・一覧表示・操作トリガ | WpfSqliteSample/Views/MainWindow.xaml | Binding, ICommand | View |
+| C-MainViewModel | Component | Main ViewModel | 状態管理、入力検証、操作制御 | WpfSqliteSample/ViewModels/MainViewModel.cs | CommunityToolkit.Mvvm | VM |
+| R-ItemRepository | Component | Item Repository | SQLiteへの読み書き | WpfSqliteSample/Repositories/SqliteItemRepository.cs | Dapper, SQLite | Repo |
+| D-SqliteFile | Data | SQLite File DB | 永続データ保存 | %APPDATA%/WpfSqliteSample/data.db | SQLite | DB |
+
+## Scenario Ledger
+
+| Scenario ID | 目的/価値（1行） | Given | When | Then | 参加者（Vocabulary ID） | 入出力/メッセージ | 例外・タイムアウト・リトライ | 観測点 | 参照 |
+|---|---|---|---|---|---|---|---|---|---|
+| S-010 | 新規登録フロー成立 | フォーム入力可能 | 登録ボタン押下 | DB保存 + 一覧反映 + フォームクリア | U-MainWindow, C-MainViewModel, R-ItemRepository, D-SqliteFile | AddItemCommand, INSERT | 失敗系はS-011/S-040 | item_add_ok | FR-001, FR-002, FR-003, FR-008 |
+| S-011 | 必須入力エラー遮断 | タイトル未入力 | 登録ボタン押下 | 保存されずエラー表示 | U-MainWindow, C-MainViewModel | ValidateAllProperties | DBアクセスしない | validation_error_count | FR-007 |
+| S-020 | 再起動後の永続化確認 | 既存データあり/なし | アプリ起動 | DB初期化 + 一覧表示 | U-MainWindow, C-MainViewModel, R-ItemRepository, D-SqliteFile | GetAllAsync, SELECT | DB未存在は自動初期化 | app_startup_ms | FR-004, FR-009 |
+| S-030 | 削除フロー成立 | アイテム選択済み | 削除ボタン押下 | DB削除 + 一覧除去 | U-MainWindow, C-MainViewModel, R-ItemRepository, D-SqliteFile | DeleteItemCommand, DELETE | 未選択は実行抑止 | item_delete_ok, item_delete_blocked | FR-005, FR-006 |
+| S-040 | DB障害時の継続性 | DB一時障害 | 登録/削除操作 | エラー表示 + 再試行可能 | U-MainWindow, C-MainViewModel, R-ItemRepository, D-SqliteFile | 例外伝播, ErrorMessage | 自動リトライなし、ユーザー再試行 | item_op_error_count | Edge Cases, SC-004 |
+
+補足: シーケンス詳細とComponent-Step対応は [runtime-evidence.md](runtime-evidence.md) を正本とする。
+
+## Mapping
+
+| Vocabulary ID | 実装の住所（具体） | 主なエントリポイント | テスト観点（最小） |
+|---|---|---|---|
+| U-MainWindow | WpfSqliteSample/Views/MainWindow.xaml | MainWindow | バインディング成立、ボタン活性制御 |
+| C-MainViewModel | WpfSqliteSample/ViewModels/MainViewModel.cs | AddItemCommand / DeleteItemCommand | 入力検証、状態遷移、例外時IsBusy復帰 |
+| R-ItemRepository | WpfSqliteSample/Repositories/SqliteItemRepository.cs | GetAllAsync / AddAsync / DeleteAsync | CRUD結果、初期化SQL実行、例外伝播 |
+| D-SqliteFile | %APPDATA%/WpfSqliteSample/data.db | SQLiteファイル | 初回作成、再起動後の永続性 |
+
+## Coverage Checklist
+
+| ID | チェック | 判定 | 根拠 |
+|---|---|---|---|
+| A1 | Plan内の箱はすべてVocabularyに存在する | Yes | U/C/R/Dの4要素で統一 |
+| A2 | 各箱に役割と住所がある | Yes | C4 Vocabulary表 |
+| B1 | 要件をScenarioへ逆引きできる | Yes | Scenario Ledgerの参照列 |
+| B2 | 例外/タイムアウト方針がある | Yes | S-011, S-040 |
+| B3 | 運用シナリオ（起動時）を含む | Yes | S-020 |
+| C1 | 参加者の住所が埋まっている | Yes | Mapping表 |
+| C2 | Scenario→Vocabulary→住所が追跡できる | Yes | Scenario Ledger + Mapping |
+
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
@@ -105,6 +153,7 @@ WpfSqliteSample.Tests/              # xUnit テストプロジェクト（オプ
 | データモデル | [data-model.md](data-model.md) | Item エンティティ、SQLite テーブル定義、ViewModel 状態、Repository インターフェース |
 | UI 契約 | [contracts/viewmodel-contract.md](contracts/viewmodel-contract.md) | バインドプロパティ一覧、コマンド仕様、XAML バインディング例 |
 | 開発手順 | [quickstart.md](quickstart.md) | プロジェクト作成〜実行確認の最短手順 |
+| 実行時エビデンス | [runtime-evidence.md](runtime-evidence.md) | シナリオ別シーケンス + Component-Step + Scenario Ledger |
 
 ## Phase 2 Preview（/speckit.tasks で生成予定）
 
