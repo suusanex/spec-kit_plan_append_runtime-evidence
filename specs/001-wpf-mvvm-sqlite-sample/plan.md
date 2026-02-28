@@ -15,7 +15,7 @@ WPF + CommunityToolkit.Mvvm + Dapper/SQLite を用いた Windows デスクトッ
 **Testing**: xUnit（ユニットテスト: ViewModel + Repository; in-memory SQLite でリポジトリテスト）  
 **Target Platform**: Windows 10 / 11 デスクトップ（WPF）  
 **Project Type**: desktop-app  
-**Performance Goals**: 数百件のレコードに対して体感遅延なし（UI 応答 < 200ms 主観）  
+**Performance Goals**: 500件データ時に主要操作（起動時ロード・登録・削除）が各1秒以内（Releaseビルド、ローカル実行）  
 **Constraints**: 単一ユーザー・単一インスタンス。オフライン専用。認証不要  
 **Scale/Scope**: 1 プロジェクト、1 画面、1 エンティティ（Item）
 
